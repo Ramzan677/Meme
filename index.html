@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cheems-o-Matic</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin-custom {
+            animation: spin 1s linear infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-amber-50 text-slate-900 p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-4xl w-full flex-1">
+        <!-- Header -->
+        <header class="text-center mb-6 md:mb-10">
+            <h1 class="text-4xl md:text-5xl font-black text-amber-600 mb-2 flex items-center justify-center gap-3">
+                <span class="bg-amber-600 text-white p-2 rounded-xl rotate-3 shadow-lg">Cheems</span>
+                <span>-o-Matic</span>
+            </h1>
+            <p class="text-slate-400 font-bold tracking-[0.2em] uppercase text-[10px]">developed by Ramzan Ahsan</p>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 md:gap-8">
+            <!-- Main Viewer Area -->
+            <div class="lg:col-span-2 space-y-4 md:space-y-6">
+                <div id="viewer-container" class="bg-white rounded-[2rem] md:rounded-[2.5rem] shadow-2xl overflow-hidden border-4 md:border-8 border-white relative aspect-square md:aspect-video flex items-center justify-center bg-slate-100 shadow-amber-200/50">
+                    
+                    <!-- Spinner -->
+                    <div id="loading-overlay" class="absolute inset-0 flex flex-col items-center justify-center bg-white/95 z-20 backdrop-blur-sm">
+                        <div class="relative w-14 h-14">
+                            <div class="absolute inset-0 border-4 border-amber-100 rounded-full"></div>
+                            <div class="absolute inset-0 border-4 border-amber-500 rounded-full border-t-transparent animate-spin-custom"></div>
+                        </div>
+                        <p class="mt-4 text-[10px] font-black text-amber-600 animate-pulse tracking-widest uppercase">Summoning Cheems...</p>
+                    </div>
+
+                    <!-- Error State -->
+                    <div id="error-overlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-50 z-30 p-6 text-center">
+                        <i data-lucide="alert-circle" class="w-12 h-12 text-red-400 mb-2"></i>
+                        <p class="font-bold text-slate-600">Cheems is shy. (Load Failed)</p>
+                        <button onclick="fetchNewCheems()" class="mt-4 bg-amber-500 text-white px-6 py-2 rounded-xl font-bold shadow-lg active:scale-95">
+                            Try Again
+                        </button>
+                    </div>
+                    
+                    <!-- The Image -->
+                    <img id="main-cheems-image" src="" alt="Cheems Meme" class="max-w-full max-h-full object-contain transition-all duration-500 opacity-0 scale-95" />
+                </div>
+
+                <!-- Controls -->
+                <div class="flex flex-col gap-4">
+                    <button id="next-button" onclick="fetchNewCheems()" class="w-full bg-amber-500 hover:bg-amber-600 disabled:bg-amber-200 text-white font-black py-4 md:py-5 px-8 rounded-2xl shadow-xl shadow-amber-200 transition-all flex items-center justify-center gap-3 text-xl active:scale-95 group">
+                        <i data-lucide="refresh-cw" id="refresh-icon" class="w-6 h-6"></i>
+                        NEXT CHEEMS
+                    </button>
+
+                    <!-- Instruction Panel -->
+                    <div class="bg-slate-900 text-white p-5 rounded-2xl shadow-xl border border-amber-500/30 flex items-center gap-4">
+                        <div class="bg-amber-500/20 p-3 rounded-full shrink-0">
+                            <i data-lucide="smartphone" class="w-6 h-6 text-amber-500"></i>
+                        </div>
+                        <div>
+                            <p class="font-black text-amber-500 text-xs uppercase tracking-wider italic">To Save Image:</p>
+                            <p class="text-slate-300 text-sm leading-tight mt-1 font-semibold">
+                                Long press on image and click on download image
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- History Sidebar -->
+            <div class="space-y-6">
+                <div class="bg-white rounded-[2rem] shadow-xl p-5 md:p-6 border border-slate-100">
+                    <h2 class="text-[10px] font-black mb-4 flex items-center gap-2 text-slate-400 uppercase tracking-[0.2em]">
+                        <i data-lucide="history" class="w-4 h-4"></i>
+                        Session History
+                    </h2>
+                    
+                    <div id="history-empty" class="text-center py-16 text-slate-200 border-2 border-dashed border-slate-50 rounded-3xl">
+                        <i data-lucide="image" class="w-10 h-10 mx-auto mb-2 opacity-5"></i>
+                        <p class="text-[9px] font-bold uppercase tracking-widest">No history</p>
+                    </div>
+
+                    <div id="history-list" class="hidden grid grid-cols-2 gap-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                        <!-- History items added here -->
+                    </div>
+                </div>
+
+                <!-- WhatsApp Link Section -->
+                <div class="space-y-3">
+                    <p class="text-[10px] font-bold text-center text-slate-400 uppercase tracking-widest">Community</p>
+                    <a href="https://chat.whatsapp.com/LoafyPWMGOv88oElxdwOB8" target="_blank" class="flex items-center justify-center gap-3 bg-[#25D366] hover:bg-[#20ba59] text-white font-black p-4 rounded-2xl shadow-lg shadow-emerald-100 transition-all active:scale-95 w-full">
+                        <i data-lucide="message-circle" class="w-6 h-6"></i>
+                        JOIN WHATSAPP
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-4xl mt-12 pb-8 text-center border-t border-amber-200 pt-8">
+        <a href="https://chat.whatsapp.com/LoafyPWMGOv88oElxdwOB8" target="_blank" class="inline-flex items-center gap-2 text-[#128C7E] font-black hover:opacity-80 transition-opacity">
+            <i data-lucide="message-circle" class="w-5 h-5"></i>
+            Join Official WhatsApp Group
+        </a>
+        <p class="text-[10px] text-slate-400 mt-2 font-bold uppercase tracking-tighter opacity-50">© 2026 Cheems-o-Matic</p>
+    </footer>
+
+    <script>
+        const API_URL = 'https://fast-dev-apis.vercel.app/cheems';
+        let currentImage = null;
+        let history = [];
+        let loading = false;
+        let loadingTimeout = null;
+
+        const mainImg = document.getElementById('main-cheems-image');
+        const loadingOverlay = document.getElementById('loading-overlay');
+        const errorOverlay = document.getElementById('error-overlay');
+        const nextBtn = document.getElementById('next-button');
+        const refreshIcon = document.getElementById('refresh-icon');
+        const historyList = document.getElementById('history-list');
+        const historyEmpty = document.getElementById('history-empty');
+
+        function fetchNewCheems() {
+            if (loading) return;
+
+            if (loadingTimeout) clearTimeout(loadingTimeout);
+            
+            loading = true;
+            setError(false);
+            setLoadingUI(true);
+            
+            const targetUrl = `${API_URL}?t=${Date.now()}`;
+            
+            // Add current to history
+            if (currentImage) {
+                if (!history.includes(currentImage)) {
+                    history.unshift(currentImage);
+                    if (history.length > 10) history.pop();
+                    updateHistoryUI();
+                }
+            }
+
+            // Safety timeout
+            loadingTimeout = setTimeout(() => {
+                if (loading) {
+                    setError(true);
+                    setLoadingUI(false);
+                }
+            }, 12000);
+
+            currentImage = targetUrl;
+            mainImg.src = targetUrl;
+        }
+
+        mainImg.onload = () => {
+            if (loadingTimeout) clearTimeout(loadingTimeout);
+            loading = false;
+            setLoadingUI(false);
+            setError(false);
+            mainImg.classList.remove('opacity-0', 'scale-95');
+            mainImg.classList.add('opacity-100', 'scale-100');
+        };
+
+        mainImg.onerror = () => {
+            if (loadingTimeout) clearTimeout(loadingTimeout);
+            loading = false;
+            setLoadingUI(false);
+            setError(true);
+        };
+
+        function setLoadingUI(isLoading) {
+            if (isLoading) {
+                loadingOverlay.classList.remove('hidden');
+                nextBtn.disabled = true;
+                refreshIcon.classList.add('animate-spin-custom');
+                mainImg.classList.add('opacity-0', 'scale-95');
+                mainImg.classList.remove('opacity-100', 'scale-100');
+            } else {
+                loadingOverlay.classList.add('hidden');
+                nextBtn.disabled = false;
+                refreshIcon.classList.remove('animate-spin-custom');
+            }
+        }
+
+        function setError(isError) {
+            if (isError) {
+                errorOverlay.classList.remove('hidden');
+            } else {
+                errorOverlay.classList.add('hidden');
+            }
+        }
+
+        function updateHistoryUI() {
+            if (history.length > 0) {
+                historyEmpty.classList.add('hidden');
+                historyList.classList.remove('hidden');
+                
+                historyList.innerHTML = history.map(url => `
+                    <button onclick="restoreFromHistory('${url}')" class="group relative aspect-square bg-slate-50 rounded-xl overflow-hidden border-2 border-transparent hover:border-amber-400 transition-all shadow-sm active:scale-90">
+                        <img src="${url}" alt="History" class="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity" />
+                    </button>
+                `).join('');
+            }
+        }
+
+        window.restoreFromHistory = function(url) {
+            if (loading) return;
+            loading = true;
+            setLoadingUI(true);
+            setError(false);
+            currentImage = url;
+            mainImg.src = url;
+        }
+
+        // Initialize
+        lucide.createIcons();
+        fetchNewCheems();
+    </script>
+</body>
+</html>
